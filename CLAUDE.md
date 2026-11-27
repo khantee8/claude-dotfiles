@@ -144,6 +144,8 @@ These are the source files for the portfolio site's avatar. The CVs are private:
 
 ## Projects in /project/src/
 
+> **2026-11-27 security round:** every deployed project moved to **Next.js 16.4.6** (critical RCE advisories in image optimization, `use cache` and `next/og`) and was patch-released: portfolio v0.9.4, plan v1.0.2, finance v0.1.1, company v1.14.4, thai-funds-mcp v0.2.1, exam v1.4.8, cyber v1.3.2, kb v0.2.1, date v1.3.2, tools v0.2.4. `npm audit --omit=dev` is clean everywhere except plan (`image-size` via `pptxgenjs`, no compatible fix; pptxgenjs does not load it). `npm audit fix` crashes on some of these repos (`edgesOut` npm bug) — use targeted `npm update <pkg>` instead. thai-funds-mcp overrides `@modelcontextprotocol/sdk` to `^1.32.2` (mcp-handler 1.1.0 pins 1.26.0) and is on zod 4. Watchtower needs `DOCKER_API_VERSION: "1.40"` in `/docker/watchtower/docker-compose.yml` (its client defaults to API 1.25, which Docker 29 rejects). cyber's `intel-refresh` GitHub workflow was re-enabled after GitHub disabled it for inactivity.
+
 > **`src/` is gitignored in this dotfiles repo.** Each project is an independent `khantee8/` git repo nested under `src/`. Commits and pushes from `/project` only ever touch the dotfiles config — to commit project code, `cd` into the project directory first and work in its own repo.
 
 All projects deploy to Vercel Hobby (auto-deploy from `main`). Each `*.nanoteofficial.me` project has a subdomain CNAME in Namecheap pointing to Vercel.
@@ -161,7 +163,7 @@ npm run lint
 npx tsc --noEmit
 ```
 
-Multi-subdomain portfolio site — `proxy.ts` rewrites `<sub>.nanoteofficial.me` → `/<sub>` (finance, kb, art are preview shells; `/cyber` redirects to the real deployment since v0.8.1). v1.3 adds a "Company" section between About and Experience with a live iframe of `company.nanoteofficial.me`. **v0.3.0 (2026-07-22): the `/plan` workspace was extracted out** to its own repo/project (see `plan.nanoteofficial.me` below) — this repo is now static-only (no auth/db/Anthropic) and keeps a permanent `next.config.ts` redirect `/plan/:path*` → `https://plan.nanoteofficial.me/:path*`. Current **v0.8.3 (2026-09-25)**: the Tools section is a connection map of the shipped systems with in-place drill-in (v0.6–v0.7). v0.8.0 added `cyber` as a full node with its own drill-in graph, introduced a fourth `planned` maturity tier so `art` can appear dashed and non-clickable without an invented architecture, and flipped the `cyber` roadmap card from `In design` to `Live` pointing at the real deployment. v0.8.1 (2026-09-24) retired the `/cyber` preview shell: `/cyber` and `/cyber/:path*` are permanent redirects to https://cyber.nanoteofficial.me (like `/plan`), and the Tools map models cyber's background intel refresh. v0.8.2 (2026-09-25) models cyber GRC as customer- and assessment-scoped; v0.8.3 adds the visit-triggered intel refresh edge. See `src/nanoteofficial.me/CLAUDE.md` for full architecture (subdomain routing, i18n, theming, component conventions).
+Multi-subdomain portfolio site — `proxy.ts` rewrites `<sub>.nanoteofficial.me` → `/<sub>` (finance, kb, art are preview shells; `/cyber` redirects to the real deployment since v0.8.1). v1.3 adds a "Company" section between About and Experience with a live iframe of `company.nanoteofficial.me`. **v0.3.0 (2026-07-22): the `/plan` workspace was extracted out** to its own repo/project (see `plan.nanoteofficial.me` below) — this repo is now static-only (no auth/db/Anthropic) and keeps a permanent `next.config.ts` redirect `/plan/:path*` → `https://plan.nanoteofficial.me/:path*`. Current **v0.9.4 (2026-11-27, dependency security patch)**; the Tools map reached its present shape in v0.8.3 (2026-09-25): the Tools section is a connection map of the shipped systems with in-place drill-in (v0.6–v0.7). v0.8.0 added `cyber` as a full node with its own drill-in graph, introduced a fourth `planned` maturity tier so `art` can appear dashed and non-clickable without an invented architecture, and flipped the `cyber` roadmap card from `In design` to `Live` pointing at the real deployment. v0.8.1 (2026-09-24) retired the `/cyber` preview shell: `/cyber` and `/cyber/:path*` are permanent redirects to https://cyber.nanoteofficial.me (like `/plan`), and the Tools map models cyber's background intel refresh. v0.8.2 (2026-09-25) models cyber GRC as customer- and assessment-scoped; v0.8.3 adds the visit-triggered intel refresh edge. See `src/nanoteofficial.me/CLAUDE.md` for full architecture (subdomain routing, i18n, theming, component conventions).
 
 ---
 
@@ -212,7 +214,7 @@ npm test           # vitest
 npx tsc --noEmit
 ```
 
-Pixel-art two-floor isometric office with 6 AI department agents (CEOX, FinX, CyberX, M&SX, AIX, OperX — chibi-shonen manga sprites since v1.12). **1.14.1** is current (v1.14.0 added a `/plan` slide module by mistake; v1.14.1 reverted it — the feature lives in `plan.nanoteofficial.me`). v1.12 = real, **web-researched + cited** Claude agents running as **async Anthropic Message Batches** (50% token pricing, no serverless-timeout ceiling: submit + in-request self-poll + a 10-min GitHub Actions `/api/cron/poll` backstop), a v1.11 **frontend/backend role seam** (FinX/CyberX/M&SX/AIX auto-publish to the KB through a quality gate + instant Library sync; CEOX/OperX are internal-only with strategy boards and a self-heal watchdog sweep), a raised executive **2nd-floor mezzanine** (CEOX + FinX), a public glassmorphism `/dashboard` + per-agent `/dashboard/[dept]`, a private `/admin` orchestrator console, a bilingual **TH/EN** UI, a bilingual `/doc` operator guide, a published-only `/api/kb` + `/api/kb/graph` knowledge API, mixed-cadence Vercel Cron, Upstash Redis state, and a two-way Telegram bot.
+Pixel-art two-floor isometric office with 6 AI department agents (CEOX, FinX, CyberX, M&SX, AIX, OperX — chibi-shonen manga sprites since v1.12). **1.14.4** is current (2026-11-27 security patch; v1.14.3 added the `AGENTS_PAUSED` credit guard; v1.14.0 added a `/plan` slide module by mistake; v1.14.1 reverted it — the feature lives in `plan.nanoteofficial.me`). v1.12 = real, **web-researched + cited** Claude agents running as **async Anthropic Message Batches** (50% token pricing, no serverless-timeout ceiling: submit + in-request self-poll + a 10-min GitHub Actions `/api/cron/poll` backstop), a v1.11 **frontend/backend role seam** (FinX/CyberX/M&SX/AIX auto-publish to the KB through a quality gate + instant Library sync; CEOX/OperX are internal-only with strategy boards and a self-heal watchdog sweep), a raised executive **2nd-floor mezzanine** (CEOX + FinX), a public glassmorphism `/dashboard` + per-agent `/dashboard/[dept]`, a private `/admin` orchestrator console, a bilingual **TH/EN** UI, a bilingual `/doc` operator guide, a published-only `/api/kb` + `/api/kb/graph` knowledge API, mixed-cadence Vercel Cron, Upstash Redis state, and a two-way Telegram bot.
 
 **Architecture layers**:
 - **Isometric engine** (`src/lib/iso/`) — vanilla HTML5 Canvas renderer, no game library; `room.ts` `drawMezzanine()` renders the raised 2nd floor
@@ -257,7 +259,7 @@ DATABASE_URL="…" npm run seed
 DATABASE_URL="…" npm run seed:sql | psql "$DATABASE_URL"   # when Neon's HTTP endpoint is unreachable
 ```
 
-Private, invite-only exam trainer, **live at https://exam.nanoteofficial.me (v1.3.0)**. v1 subject: **PECB ISO/IEC 27001 Lead Implementer** (285 questions, 38 scenarios), architecture multi-subject from day one. Three modes: **study** (reveal the answer without guessing — for a first pass through the bank), **practice** (instant feedback + written explanation) and **exam simulation** (dark "exam hall" UI, timer, flag-for-review, resume, auto-submit). Access = request → admin approval → magic link; the gate is `src/app/(app)/layout.tsx`, **no middleware**.
+Private, invite-only exam trainer, **live at https://exam.nanoteofficial.me (v1.4.8)**. v1 subject: **PECB ISO/IEC 27001 Lead Implementer** (285 questions, 38 scenarios), architecture multi-subject from day one. Three modes: **study** (reveal the answer without guessing — for a first pass through the bank), **practice** (instant feedback + written explanation) and **exam simulation** (dark "exam hall" UI, timer, flag-for-review, resume, auto-submit). Access = request → admin approval → magic link; the gate is `src/app/(app)/layout.tsx`, **no middleware**.
 
 v1.3 adds a **question-number range** for study and practice (work through 51–120 rather than a random draw) and **verified answers**: on 46 of the 285 questions the community vote disagrees with the source bank's marked answer (38 unanimously), so all 46 were checked against ISO/IEC 27001:2022, 27002, 27005 and 19011 — the review **overrode** the marking on 17 and **confirmed** it on 29, each with English and Thai reasoning shown in the runner and results. Grading follows `verifiedKey`; `correctKey` keeps the source marking so the disagreement stays visible, and `src/lib/exam/answerKey.ts` is the one place the two are resolved.
 
@@ -272,7 +274,7 @@ Content pipeline: gitignored `sources/*.pdf` → per-range `content/<subject>/ex
 ### cyber.nanoteofficial.me — NaNote Cyber (Threat Intel + GRC)
 
 **Stack**: Next.js 16 (App Router), React 19, TypeScript, Tailwind v4, Auth.js v5 (Resend magic-link), Neon Postgres + Drizzle, Vitest, d3-geo + world-atlas
-**Repo**: `khantee8/cyber.nanoteofficial.me` (public) · **Live**: https://cyber.nanoteofficial.me (v1.3.1, 2026-09-25)
+**Repo**: `khantee8/cyber.nanoteofficial.me` (public) · **Live**: https://cyber.nanoteofficial.me (v1.3.2, 2026-11-27)
 
 ```bash
 cd /project/src/cyber.nanoteofficial.me
@@ -291,7 +293,7 @@ Cybersecurity platform, module by module. **Threat Intel** (`/intel`, public, al
 ### kb.nanoteofficial.me — NaNote Library
 
 **Stack**: Next.js 16 (App Router), React 19, TypeScript, Neon Postgres (`@neondatabase/serverless` 0.10.x — no `sql.query()`), Vercel Cron
-**Repo**: `khantee8/kb.nanoteofficial.me` (public) · **Live**: https://kb.nanoteofficial.me (v0.2.0, 2026-06-17)
+**Repo**: `khantee8/kb.nanoteofficial.me` (public) · **Live**: https://kb.nanoteofficial.me (v0.2.1, 2026-11-27)
 
 ```bash
 cd /project/src/kb.nanoteofficial.me
@@ -300,14 +302,14 @@ npm run build
 npm run db:migrate     # applies the 7-table schema + tsvector trigger
 ```
 
-Login-gated reader and executive dashboard over the **company** knowledge base: a daily cron pulls published briefs from `company.nanoteofficial.me/api/kb` into Postgres and the UI reads Postgres only (zero LLM calls, free tier). v0.2.0 added a reader TOC with scroll-spy, saved filter views, drag-drop collection assignment and a sync-history timeline. One change to `src/lib/sync.ts` (drop the `?limit=200` so every published entry syncs) has sat **uncommitted since June 2026** — decide whether to ship it. See `src/kb.nanoteofficial.me/CLAUDE.md`.
+Login-gated reader and executive dashboard over the **company** knowledge base: a daily cron pulls published briefs from `company.nanoteofficial.me/api/kb` into Postgres and the UI reads Postgres only (zero LLM calls, free tier). v0.2.0 added a reader TOC with scroll-spy, saved filter views, drag-drop collection assignment and a sync-history timeline. v0.2.1 shipped the long-pending `src/lib/sync.ts` change (no `?limit=200`, so every published entry syncs). See `src/kb.nanoteofficial.me/CLAUDE.md`.
 
 ---
 
 ### date.nanoteofficial.me — Meal / Date Invitation
 
 **Stack**: Next.js 16 (App Router), React 19, TypeScript, Tailwind v4, Auth.js v5 (Resend magic-link), Neon Postgres + Drizzle, `motion`, Vitest, Playwright
-**Repo**: `khantee8/date.nanoteofficial.me` (**private**, personal) · **Live**: https://date.nanoteofficial.me (v1.3.0, 2026-10-12)
+**Repo**: `khantee8/date.nanoteofficial.me` (**private**, personal) · **Live**: https://date.nanoteofficial.me (v1.3.2, 2026-11-27)
 
 ```bash
 cd /project/src/date.nanoteofficial.me
@@ -323,7 +325,7 @@ Single-purpose Thai invitation page for one person: `/` asks "ไปกินข
 ### tools.nanoteofficial.me — Architecture Map
 
 **Stack**: Next.js 16 (App Router), React 19, TypeScript, Vitest
-**Repo**: `khantee8/tools.nanoteofficial.me` (**private** — `src/data/systems.private.ts` holds env-var names, routes, schedules and gate locations) · **Live**: https://tools.nanoteofficial.me (v0.2.3, tagged)
+**Repo**: `khantee8/tools.nanoteofficial.me` (**private** — `src/data/systems.private.ts` holds env-var names, routes, schedules and gate locations) · **Live**: https://tools.nanoteofficial.me (v0.2.4, tagged)
 
 ```bash
 cd /project/src/tools.nanoteofficial.me
